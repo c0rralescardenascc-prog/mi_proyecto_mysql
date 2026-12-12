@@ -11,7 +11,7 @@ DB_CONFIG = {
     "host": os.environ.get("mysql-xxxxx.aivencloud.com"),
     "port": int(os.environ.get("12345", 3306)),
      "user": os.environ.get("avnadmin"),
-    "password": os.environ.get("tu_contrasena_segura"),
+    "password": os.environ.get("AVNS_Ynry9zJYE6LaM9zIwFy"),
     "database": os.environ.get("defaultdb"),
     "ssl": {"ca": "aiven-ca.pem"},
     "cursorclass": pymysql.cursors.DictCursor,
