@@ -10,9 +10,9 @@ CERT_PATH = os.path.join(BASE_DIR, "aiven-ca.pem")
 
 def get_connection():
    """Crea y devuelve una conexion SSL a MySQL."""
-   host = os.environ.get("mysql-xxxxx.aivencloud.com", "5161").strip()
-   user = os.environ.get("avnadmin", "").strip()
-   password = os.environ.get("AVNS_Ynry9zJYE6LaM9zIwFy", "").strip()
+   host = os.environ.get("MYSQL_HOST", "mysql-c35878-c0rralescardenascc-53c3.l.aivencloud.com").strip()
+   user = os.environ.get("MYSQL_USER", "avnadmin").strip()
+   password = os.environ.get("MYSQL_PASSWORD", "AVNS_Ynry9zJYE6LaM9zIwFy").strip()
    database = os.environ.get("MYSQL_DB", "defaultdb").strip() or "defaultdb"
    port_raw = os.environ.get("MYSQL_PORT", "3306").strip()
 
@@ -38,3 +38,52 @@ def get_connection():
        connect_timeout=10,
    )
 
+
+@app.route("/")
+def index():
+   """Muestra todos los registros guardados."""
+   try:
+       conn = get_connection()
+       try:
+           with conn.cursor() as cursor:
+               cursor.execute(
+                   "SELECT id, nombre, mensaje FROM saludos ORDER BY id DESC"
+               )
+               datos = cursor.fetchall()
+       finally:
+           conn.close()
+       return render_template("index.html", datos=datos)
+   except Exception as error:
+       return (
+           f"<h2>Diagnostico de Error ({type(error).__name__})</h2>"
+           f"<p>{error}</p>"
+       ), 500
+
+
+@app.route("/guardar", methods=["POST"])
+def guardar():
+   """Guarda un nuevo registro en la base de datos."""
+   nombre = request.form.get("nombre", "").strip()[:100]
+   mensaje = request.form.get("mensaje", "").strip()[:5000]
+
+   if nombre and mensaje:
+       try:
+           conn = get_connection()
+           try:
+               with conn.cursor() as cursor:
+                   sql = "INSERT INTO saludos (nombre, mensaje) VALUES (%s, %s)"
+                   cursor.execute(sql, (nombre, mensaje))
+               conn.commit()
+           finally:
+               conn.close()
+       except Exception as error:
+           return (
+               f"<h2>Diagnostico de Error ({type(error).__name__})</h2>"
+               f"<p>{error}</p>"
+           ), 500
+
+   return redirect(url_for("index"))
+
+
+if __name__ == "__main__":
+   app.run(debug=True)
