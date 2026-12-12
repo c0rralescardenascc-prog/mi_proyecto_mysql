@@ -14,7 +14,7 @@ def get_connection():
    user = os.environ.get("MYSQL_USER", "avnadmin").strip()
    password = os.environ.get("MYSQL_PASSWORD", "AVNS_Ynry9zJYE6LaM9zIwFy").strip()
    database = os.environ.get("MYSQL_DB", "defaultdb").strip() or "defaultdb"
-   port_raw = os.environ.get("MYSQL_PORT", "3306").strip()
+   port_raw = os.environ.get("MYSQL_PORT", "19843").strip()
 
    if not all([host, user, password]):
        raise ValueError(
